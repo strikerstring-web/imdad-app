@@ -1,0 +1,12 @@
+{
+  "name": "imdad-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Imdad Organization site with server-side member login",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
