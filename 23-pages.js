@@ -1,0 +1,225 @@
+// Server-rendered pages. Every route is its own page; the layout is shared.
+// Site copy is English. Book titles and authors stay as printed on the books.
+const BOOKS = [
+  { id: 'jeevitha', title: 'ജീവിത', kind: 'Magazine', writer: '', year: '', file: '/jeevitha.pdf' },
+  { id: 'jeevidha', title: 'ജീവിധ', kind: 'Book', writer: 'മിസ്ബാഹ് പന്തിപ്പൊയിൽ', year: '', file: '/jeevidha.pdf' },
+  { id: 'shall-we-speak', title: 'SHALL WE SPEAK ?', kind: 'Book', writer: '', year: '', file: '/shall-we-speak.pdf' },
+  { id: 'nizhalukalude-sakshi', title: 'നിഴലുകളുടെ സാക്ഷി', kind: 'Novel', writer: 'മുഹമ്മദ് അദ്നാൻ', year: '', file: '/nizhalukalude-sakshi.pdf' },
+  { id: 'card-08-july', title: 'Imdad Publishing Bureau card · 08 July', kind: 'Card', writer: '', year: '', file: '/imdad-card-08-july.pdf' },
+  { id: 'card-11-july', title: 'Imdad Publishing Bureau card · 11 July', kind: 'Card', writer: '', year: '', file: '/imdad-card-11-july.pdf' }
+];
+
+const COMMITTEE = [
+  ['Convener', 'മുഹമ്മദ് നബീൽ'],
+  ['Chairman', ''],
+  ['Treasurer', ''],
+  ['Chief Editor', ''],
+  ['Member', ''],
+  ['Member', '']
+];
+
+const NAV = [
+  ['/home', 'Home', 'home'],
+  ['/books', 'Books', 'books'],
+  ['/committee', 'Committee', 'committee']
+];
+
+const BLANK = 'To be added';
+const BLANK_DETAILS = 'Details to be added';
+
+const esc = (value) => String(value == null ? '' : value)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function nav(active, member) {
+  const items = NAV.map(([href, label, key]) =>
+    `<a href="${href}"${key === active ? ' class="is-on"' : ''}>${label}</a>`).join('');
+  const memberItems = member
+    ? `<a href="/member"${active === 'member' ? ' class="is-on"' : ''}>My details</a>
+       <a href="/submissions"${active === 'submissions' ? ' class="is-on"' : ''}>My writing</a>
+       <form method="post" action="/logout" class="inline"><button type="submit">Sign out</button></form>`
+    : `<a href="/login">Sign in</a>`;
+  return `<header class="bar"><div class="wrap"><div class="bar-in">
+      <a class="brand" href="/home">ഇംദാദ് <span class="lat">/ IMDAD</span></a>
+      <nav class="nav">${items}${memberItems}</nav>
+    </div></div></header>`;
+}
+
+function layout({ title, active, member, body }) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)} · Imdad Organization</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230D1420'/%3E%3Ctext x='16' y='23' font-family='serif' font-size='19' fill='%23FAFAF7' text-anchor='middle'%3E%D8%A5%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;500;600;700&family=Amiri:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+${nav(active, member)}
+<div class="wrap">
+<main class="page">
+${body}
+</main>
+</div>
+<footer><div class="wrap"><div class="f">
+  <span>Imdad Organization · Under SIASA</span><span>2026</span>
+</div></div></footer>
+</body>
+</html>`;
+}
+
+function committeeList() {
+  const rows = COMMITTEE.map(([role, name]) => `<li><span class="role">${role}</span>` +
+    (name ? `<span class="who">${name}</span>` : `<span class="blank">${BLANK}</span>`) + '</li>').join('');
+  return `<ul class="roles">${rows}</ul>
+  <p class="note" style="margin-top:16px">The SIASA manual asks for a committee of at least six. The remaining names will be added as they come.</p>`;
+}
+
+function loginPage({ error = '' } = {}) {
+  const body = `
+  <p class="eyebrow">Under SIASA</p>
+  <h1 class="hero-title">Imdad</h1>
+  <p class="ar" lang="ar" dir="rtl">إمداد</p>
+  <p class="tagline">A class community where art and knowledge grow together.</p>
+  <p class="tagline-en">The class union of our class at the Islamic and arts college, Wayanad, Kerala.</p>
+
+  <div class="gate-cards">
+    <a class="gate-card" href="#member-form" onclick="document.getElementById('member-form').hidden=false;document.getElementById('uid').focus();return false;">
+      <span class="gc-k">IMDAD MEMBER</span>
+      <span class="gc-t">Member</span>
+      <span class="gc-d">Sign in with your UID and password</span>
+    </a>
+    <a class="gate-card" href="/home">
+      <span class="gc-k">VISITOR</span>
+      <span class="gc-t">Visitor</span>
+      <span class="gc-d">Go straight in and read the books</span>
+    </a>
+  </div>
+
+  <form id="member-form" class="login" method="post" action="/login"${error ? '' : ' hidden'}>
+    <label class="field"><span>UID</span><input id="uid" name="uid" autocomplete="username" required></label>
+    <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+    ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}
+    <button class="primary" type="submit">Sign in</button>
+    <p class="note">Members get their UID and password from the committee.</p>
+  </form>`;
+  return layout({ title: 'Sign in', active: 'login', member: null, body });
+}
+
+function homePage(member) {
+  const cards = [
+    ['/books', 'Books', 'Read the class publications'],
+    ['/committee', 'Committee', 'Office bearers']
+  ];
+  if (member) {
+    cards.push(['/member', 'My details', 'UID, role and class']);
+    cards.push(['/submissions', 'My writing', 'Submit your writing']);
+  }
+  const cardHtml = cards.map(([href, title, desc]) =>
+    `<a class="card" href="${href}"><span class="t">${title}</span><span class="d">${desc}</span></a>`).join('');
+  const greeting = member ? `Hello, ${esc(member.name || member.uid)}` : 'Imdad';
+  const body = `
+  <p class="eyebrow">Under SIASA</p>
+  <h1 class="page-title">${greeting}</h1>
+  <p class="lede">Imdad Organization is the class union of our class at the Islamic and arts college in Wayanad, Kerala. It works under SIASA, the college&rsquo;s student organisation.</p>
+  <p class="lede">We run programs for the class and publish our members&rsquo; writing as books and supplements, in Malayalam, Arabic, English and Urdu.</p>
+  <p class="place">Wayanad · Kerala · India</p>
+  <div class="cards">${cardHtml}</div>
+  <p class="note" style="margin-top:26px">Instagram: <a href="https://www.instagram.com/imdad_organization" target="_blank" rel="noopener">@imdad_organization</a></p>`;
+  return layout({ title: 'Home', active: 'home', member, body });
+}
+
+function booksPage(member) {
+  const rows = BOOKS.map(book => {
+    const meta = [book.kind, book.writer, book.year].filter(Boolean).join(' · ');
+    const title = book.titleAr
+      ? `<h3 class="book-title ar-title" lang="ar" dir="rtl">${esc(book.title)}</h3>`
+      : `<h3 class="book-title">${esc(book.title)}</h3>`;
+    const action = book.file
+      ? `<a class="book-open" href="/read?id=${encodeURIComponent(book.id)}">Read</a>`
+      : '<span class="book-open is-missing">PDF to be added</span>';
+    return `<li class="book"><div>${title}<p class="book-meta">${meta || BLANK_DETAILS}</p></div>${action}</li>`;
+  }).join('');
+  const body = `
+  <p class="sec-label"><span>01</span><h2>Books</h2></p>
+  <ul class="books">${rows}</ul>
+  <p class="note" style="margin-top:18px">Every book opens here in the browser.</p>`;
+  return layout({ title: 'Books', active: 'books', member, body });
+}
+
+function readPage(member, book) {
+  if (!book) {
+    return layout({
+      title: 'Book', active: 'books', member,
+      body: `<p style="margin:0 0 6px"><a href="/books">&#8592; Books</a></p>
+             <h1 class="page-title">Book not found</h1>
+             <p class="note">That link is not valid.</p>`
+    });
+  }
+  const body = `
+  <p style="margin:0 0 6px"><a href="/books">&#8592; Books</a></p>
+  <h1 class="page-title">${esc(book.title)}</h1>
+  <p class="note" id="status">${book.file ? 'Opening…' : 'The PDF for this book has not been added yet.'}</p>
+  <p class="note" id="counter"></p>
+  <div class="pdf-pages" id="pages" data-file="${book.file ? esc(book.file) : ''}"></div>
+  ${book.file ? `<script type="module">
+    import { openPdf } from '/reader.js';
+    const box = document.getElementById('pages');
+    openPdf(box.dataset.file, box, document.getElementById('status'), document.getElementById('counter'));
+  </script>` : ''}`;
+  return layout({ title: book.title, active: 'books', member, body });
+}
+
+function committeePage(member) {
+  const body = `
+  <p class="sec-label"><span>02</span><h2>Committee</h2></p>
+  ${committeeList()}`;
+  return layout({ title: 'Committee', active: 'committee', member, body });
+}
+
+function memberPage(member) {
+  const rows = [
+    ['Name', member.name || ''],
+    ['UID', member.uid || ''],
+    ['Role', member.role || ''],
+    ['Class', member.klass || '']
+  ].map(([role, value]) => `<li><span class="role">${role}</span>` +
+    (value ? `<span class="who">${esc(value)}</span>` : `<span class="blank">${BLANK}</span>`) + '</li>').join('');
+  const body = `
+  <p class="eyebrow">IMDAD MEMBER</p>
+  <h1 class="page-title">My details</h1>
+  <ul class="roles">${rows}</ul>
+  <p class="note" style="margin-top:16px">The committee will complete member details.</p>`;
+  return layout({ title: 'My details', active: 'member', member, body });
+}
+
+function submissionsPage(member, { status = '', writings = [], configured = false } = {}) {
+  const list = configured && writings.length
+    ? `<ul class="writings">${writings.map(item =>
+        `<li><div><strong>${esc(item.title)}</strong><span class="note"> · ${esc(item.lang || '')}</span></div></li>`).join('')}</ul>`
+    : `<p class="note">${configured ? 'No writing submitted yet.'
+        : 'Submissions are not stored on the server yet. Copy or download your writing and pass it to the committee.'}</p>`;
+  const body = `
+  <p class="eyebrow">IMDAD MEMBER</p>
+  <h1 class="page-title">My writing</h1>
+  <form class="login" method="post" action="/submissions" style="border-top:0;padding-top:0;margin-top:0">
+    <label class="field"><span>Title</span><input name="title" required></label>
+    <label class="field"><span>Language</span>
+      <select name="lang"><option>Malayalam</option><option>Arabic</option><option>English</option><option>Urdu</option></select>
+    </label>
+    <label class="field"><span>Type</span>
+      <select name="kind"><option>Story</option><option>Poem</option><option>Essay</option><option>Other</option></select>
+    </label>
+    <label class="field"><span>Writing</span><textarea name="body" required></textarea></label>
+    <button class="primary" type="submit">Submit</button>
+    ${status ? `<p class="note" role="status">${esc(status)}</p>` : ''}
+  </form>
+  <h2 class="sec-label" style="margin-top:30px"><span>01</span><h2>Submitted</h2></h2>
+  ${list}`;
+  return layout({ title: 'My writing', active: 'submissions', member, body });
+}
+
+module.exports = { BOOKS, layout, esc, loginPage, homePage, booksPage, readPage, committeePage, memberPage, submissionsPage };
