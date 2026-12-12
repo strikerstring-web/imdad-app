@@ -1,0 +1,82 @@
+:root{
+  --paper:#FAFAF7;--ink:#0D1420;--muted:#5B6472;--line:#E2E2DA;--accent:#1D3FA8;--pad:22px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter','Anek Malayalam',system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.7;overflow-wrap:anywhere}
+.wrap{width:100%;max-width:700px;margin:0 auto;padding:0 var(--pad)}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(29,63,168,.35)}
+a:hover{border-bottom-color:var(--accent)}
+h1,h2,h3{font-family:'Anek Malayalam','Inter',sans-serif;font-weight:600;margin:0}
+p{margin:0 0 16px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:#EFEFE9;padding:1px 5px;border-radius:2px}
+header.bar{padding:18px 0 0}
+.bar-in{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{font-family:'Anek Malayalam','Inter',sans-serif;font-weight:600;font-size:15px;border:0;color:var(--ink)}
+.brand .lat{color:var(--muted);font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.14em}
+.nav{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;font-size:13px}
+.nav a,.nav button{font-family:'Anek Malayalam','Inter',sans-serif;color:var(--muted);border:0;background:none;padding:0;font-size:13px;cursor:pointer}
+.nav a:hover,.nav button:hover,.nav a.is-on{color:var(--accent)}
+.page{padding:clamp(28px,6vh,52px) 0 clamp(40px,8vh,64px);border-top:1px solid var(--line);margin-top:18px}
+.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 18px}
+.eyebrow .ml{letter-spacing:0;text-transform:none;font-family:'Anek Malayalam','Inter',sans-serif;font-size:13px;color:var(--ink)}
+.eyebrow b{color:var(--accent);font-weight:500}
+.hero-title{font-size:clamp(3rem,15.5vw,6.4rem);line-height:.94;letter-spacing:-.02em;font-weight:600}
+.ar{font-family:'Amiri',serif;direction:rtl;font-size:clamp(2.3rem,9vw,3.4rem);line-height:1.4;margin:14px 0 0;color:var(--accent)}
+.tagline{margin:26px 0 0;font-family:'Anek Malayalam','Inter',sans-serif;font-size:clamp(1.05rem,4.2vw,1.35rem);line-height:1.5;max-width:26ch}
+.tagline-en{margin:14px 0 0;color:var(--muted);font-size:14px;max-width:40ch}
+.page-title{font-size:clamp(1.6rem,6vw,2.1rem);line-height:1.2;margin:0 0 22px}
+.sec-label{display:flex;align-items:baseline;gap:14px;margin:0 0 24px}
+.sec-label span{color:var(--muted);font-size:11px;letter-spacing:.14em}
+.sec-label h2{font-size:15px;font-weight:600;font-family:'Anek Malayalam','Inter',sans-serif;color:var(--accent)}
+.lede{font-family:'Anek Malayalam','Inter',sans-serif;font-size:clamp(1.02rem,3.6vw,1.15rem);line-height:1.75}
+.en{color:var(--muted);font-size:14px;line-height:1.65}
+.place{margin:12px 0 0;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.note{color:var(--muted);font-size:13px;margin:0}
+.gate-cards{display:grid;gap:14px;margin-top:36px}
+.gate-card{display:grid;gap:2px;text-align:left;cursor:pointer;background:#fff;border:1px solid var(--line);padding:20px 18px;font-family:'Anek Malayalam','Inter',sans-serif;color:var(--ink);transition:border-color .15s ease}
+.gate-card:hover,.gate-card.is-active{border-color:var(--accent)}
+.gc-k{font-family:'Inter',sans-serif;font-size:10px;letter-spacing:.2em;color:var(--accent)}
+.gc-t{font-size:22px;font-weight:600;line-height:1.3}
+.gc-d{font-size:13px;color:var(--muted);line-height:1.5}
+.login{display:grid;gap:14px;margin-top:22px;border-top:1px solid var(--line);padding-top:22px}
+.field{display:grid;gap:6px}
+.field span{font-family:'Anek Malayalam','Inter',sans-serif;font-size:13px;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;font:inherit;font-family:'Anek Malayalam','Inter',sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:0;padding:11px 12px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid rgba(29,63,168,.35);outline-offset:1px;border-color:var(--accent)}
+.field textarea{min-height:200px;resize:vertical;line-height:1.7}
+.primary{font-family:'Anek Malayalam','Inter',sans-serif;font-size:15px;background:var(--ink);color:var(--paper);border:1px solid var(--ink);padding:12px 18px;cursor:pointer;justify-self:start}
+.primary:hover{background:var(--accent);border-color:var(--accent)}
+.ghost{font-family:'Anek Malayalam','Inter',sans-serif;font-size:13px;color:var(--ink);background:none;border:1px solid var(--line);padding:8px 12px;cursor:pointer}
+.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.error{color:#A21D2A;font-size:13px;margin:0}
+.cards{display:grid;gap:12px;margin-top:24px}
+.card{display:block;background:#fff;border:1px solid var(--line);padding:18px;color:var(--ink);border-bottom:1px solid var(--line)}
+.card:hover{border-color:var(--accent)}
+.card .k{font-family:'Inter',sans-serif;font-size:10px;letter-spacing:.18em;color:var(--accent)}
+.card .t{font-family:'Anek Malayalam','Inter',sans-serif;font-size:18px;font-weight:600;display:block;margin-top:2px}
+.card .d{font-family:'Anek Malayalam','Inter',sans-serif;font-size:13px;color:var(--muted);display:block;margin-top:2px}
+.roles{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.roles li{display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
+.role{font-family:'Anek Malayalam','Inter',sans-serif;font-size:15px}
+.who{font-family:'Anek Malayalam','Inter',sans-serif;font-size:15px;font-weight:500;text-align:right}
+.blank{display:inline-block;min-width:132px;text-align:center;font-family:'Anek Malayalam','Inter',sans-serif;font-size:12px;color:var(--muted);border:1px dashed #C9C9C0;border-radius:2px;padding:5px 10px}
+.books{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.book{display:grid;grid-template-columns:1fr auto;gap:12px 16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.book-title{font-size:17px;line-height:1.35;margin:0 0 4px}
+.ar-title{font-family:'Amiri',serif;direction:rtl;text-align:right;font-size:24px;line-height:1.6}
+.book-meta{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
+.book-open{font-family:'Anek Malayalam','Inter',sans-serif;font-size:13px;background:none;border:1px solid var(--line);padding:8px 12px;cursor:pointer;color:var(--ink);white-space:nowrap}
+.book-open:hover{border-color:var(--accent);color:var(--accent)}
+.book-open.is-missing{color:var(--muted);border-style:dashed;cursor:default}
+.writings{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.writings li{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-family:'Anek Malayalam','Inter',sans-serif;font-size:14px}
+.row-actions{display:flex;gap:8px}
+.form-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pdf-pages{display:grid;gap:14px;margin-top:18px}
+.pdf-page{background:#fff;border:1px solid var(--line);min-height:220px}
+.pdf-page canvas{display:block;width:100%;height:auto}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;margin-top:40px}
+footer .f{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+footer .f span{font-family:'Anek Malayalam','Inter',sans-serif}
