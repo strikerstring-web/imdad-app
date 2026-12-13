@@ -81,33 +81,39 @@ function committeeList() {
 
 function loginPage({ error = '' } = {}) {
   const body = `
-  <p class="eyebrow">Under SIASA</p>
-  <h1 class="hero-title">Imdad</h1>
-  <p class="ar" lang="ar" dir="rtl">إمداد</p>
-  <p class="tagline">A class community where art and knowledge grow together.</p>
-  <p class="tagline-en">The class union of our class at the Islamic and arts college, Wayanad, Kerala.</p>
-
-  <div class="gate-cards">
-    <a class="gate-card" href="#member-form" onclick="document.getElementById('member-form').hidden=false;document.getElementById('uid').focus();return false;">
-      <span class="gc-k">IMDAD MEMBER</span>
-      <span class="gc-t">Member</span>
-      <span class="gc-d">Sign in with your UID and password</span>
-    </a>
-    <a class="gate-card" href="/home">
-      <span class="gc-k">VISITOR</span>
-      <span class="gc-t">Visitor</span>
-      <span class="gc-d">Go straight in and read the books</span>
-    </a>
-  </div>
-
-  <form id="member-form" class="login" method="post" action="/login"${error ? '' : ' hidden'}>
-    <label class="field"><span>UID</span><input id="uid" name="uid" autocomplete="username" required></label>
-    <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
-    ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}
-    <button class="primary" type="submit">Sign in</button>
-    <p class="note">Members get their UID and password from the committee.</p>
-  </form>`;
-  return layout({ title: 'Sign in', active: 'login', member: null, body });
+  <div class="signin-shell">
+    <div class="signin-brand">
+      <div class="signin-mark" aria-hidden="true">إ</div>
+      <p class="signin-wordmark">IMDAD</p>
+      <p class="signin-subtitle">Organization · Community · Publications</p>
+    </div>
+    <section class="signin-card">
+      <p class="signin-kicker">WELCOME</p>
+      <h1 class="signin-title">Welcome to IMDAD</h1>
+      <p class="signin-intro">A shared space for our members, ideas and publications.</p>
+      <div class="signin-options">
+        <a class="signin-option" href="#member-form" onclick="document.getElementById('member-form').hidden=false;document.getElementById('uid').focus();return false;">
+          <span class="signin-option-icon" aria-hidden="true">↗</span>
+          <span><strong>Member sign in</strong><small>Access your member space</small></span>
+          <span class="signin-arrow">→</span>
+        </a>
+        <a class="signin-option" href="/home">
+          <span class="signin-option-icon" aria-hidden="true">▤</span>
+          <span><strong>Continue as visitor</strong><small>Explore books and publications</small></span>
+          <span class="signin-arrow">→</span>
+        </a>
+      </div>
+      <form id="member-form" class="login signin-form" method="post" action="/login"${error ? '' : ' hidden'}>
+        <label class="field"><span>Member UID</span><input id="uid" name="uid" autocomplete="username" placeholder="Enter your UID" required></label>
+        <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required></label>
+        ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}
+        <button class="primary" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        <p class="note">Your member credentials are provided by the IMDAD administrator.</p>
+      </form>
+    </section>
+    <p class="signin-footer">IMDAD · Together in knowledge and creativity</p>
+  </div>`;
+  return layout({ title: 'Welcome to IMDAD', active: 'login', member: null, body });
 }
 
 function homePage(member) {
