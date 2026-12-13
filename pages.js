@@ -92,7 +92,7 @@ function loginPage({ error = '' } = {}) {
       <h1 class="signin-title">Welcome to IMDAD</h1>
       <p class="signin-intro">Sign in to continue to your IMDAD space.</p>
       <form id="member-form" class="login signin-form" method="post" action="/login">
-        <label class="field"><span>Member UID</span><input id="uid" name="uid" autocomplete="username" placeholder="Enter your UID" required></label>
+        <label class="field"><span>Member UID</span><input id="uid" name="username" autocomplete="username" placeholder="Enter your username" required></label>
         <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required></label>
         ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}
         <button class="primary" type="submit">Sign in <span aria-hidden="true">→</span></button>
