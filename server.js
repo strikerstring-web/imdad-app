@@ -132,6 +132,52 @@ async function handler(req, res) {
     return;
   }
 
+  if (route === '/join') {
+    if (member) { redirect(res, '/home'); return; }
+    if (req.method === 'POST') {
+      const form = await readBody(req);
+      const name = String(form.get('name') || '').trim();
+      const uid = String(form.get('uid') || '').trim().toUpperCase();
+      const password = String(form.get('password') || '');
+      const confirm = String(form.get('confirm') || '');
+      const values = { name, uid };
+      if (!name || !uid) {
+        html(res, pages.joinPage({ error: 'Add your name and UID.', values }), 400);
+        return;
+      }
+      if (!/^[A-Z0-9._-]{3,32}$/.test(uid)) {
+        html(res, pages.joinPage({ error: 'A UID can use letters, numbers, dot, dash or underscore.', values }), 400);
+        return;
+      }
+      if (password.length < 8) {
+        html(res, pages.joinPage({ error: 'Use a password of at least 8 characters.', values }), 400);
+        return;
+      }
+      if (password !== confirm) {
+        html(res, pages.joinPage({ error: 'The two passwords do not match.', values }), 400);
+        return;
+      }
+      const existingUid = await db.findMember(uid);
+      const existingName = await db.findMemberByUsername(uid);
+      if (existingUid || existingName) {
+        html(res, pages.joinPage({ error: 'That UID already has an account. Sign in instead.', values }), 409);
+        return;
+      }
+      if (!SECRET) {
+        html(res, pages.joinPage({ error: 'The server is not configured yet. Please try later.', values }), 500);
+        return;
+      }
+      const record = await db.upsertMember({
+        uid, username: uid, name, role: 'Member', klass: '',
+        passHash: sha256(`${uid}:${password}`), isAdmin: false
+      });
+      redirect(res, '/home', { 'Set-Cookie': cookieHeader(makeToken(record.uid), WEEK) });
+      return;
+    }
+    html(res, pages.joinPage({}));
+    return;
+  }
+
   if (route === '/' || route === '/login') {
     if (req.method === 'POST' && route === '/login') {
       const form = await readBody(req);
@@ -163,11 +209,7 @@ async function handler(req, res) {
     return;
   }
 
-  // Public content is available only after successful member sign-in.
-  if (['/home', '/books', '/committee', '/read'].includes(route) && !member) {
-    redirect(res, '/login');
-    return;
-  }
+  // The site itself is public: visitors read the books without an account.
   if (route === '/home') return html(res, pages.homePage(member));
   if (route === '/books') return html(res, pages.booksPage(member));
   if (route === '/committee') {
@@ -229,10 +271,54 @@ async function handler(req, res) {
   html(res, pages.loginPage({ error: '' }), 404);
 }
 
-if (require.main === module) {
-  http.createServer(handler).listen(PORT, () => {
-    console.log(`Imdad site on ${PORT}`);
+// The first admin comes from environment variables set in Render:
+//   ADMIN_UID, ADMIN_PASSWORD (or ADMIN_PASSWORD_HASH), ADMIN_NAME (optional)
+// Nothing is invented here and no password lives in the repository.
+async function seedAdmin() {
+  const uid = String(process.env.ADMIN_UID || '').trim().toUpperCase();
+  if (!uid) return;
+  const plain = process.env.ADMIN_PASSWORD || '';
+  const hashed = process.env.ADMIN_PASSWORD_HASH || '';
+  const passHash = hashed || (plain ? sha256(`${uid}:${plain}`) : '');
+  if (!passHash) {
+    console.log('ADMIN_UID set but no ADMIN_PASSWORD or ADMIN_PASSWORD_HASH; admin not seeded.');
+    return;
+  }
+  await db.upsertMember({
+    uid,
+    username: process.env.ADMIN_USERNAME || uid,
+    name: process.env.ADMIN_NAME || 'Admin',
+    role: 'Admin',
+    klass: '',
+    passHash,
+    isAdmin: true
   });
+  console.log(`admin ready: ${uid}`);
+}
+
+if (require.main === module) {
+  const server = http.createServer((req, res) => {
+    Promise.resolve()
+      .then(() => handler(req, res))
+      .catch((error) => {
+        console.error('request failed:', error && error.stack ? error.stack : error);
+        if (!res.headersSent) {
+          res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+          res.end('Something went wrong. Please try again.');
+        } else {
+          res.end();
+        }
+      });
+  });
+  Promise.resolve()
+    .then(() => db.init())
+    .then(() => seedAdmin())
+    .catch((error) => console.error('startup:', error.message))
+    .finally(() => {
+      server.listen(PORT, () => {
+        console.log(`Imdad site on ${PORT}`);
+      });
+    });
 }
 
 module.exports = handler;

@@ -338,23 +338,11 @@ async function handle(req, res, url, helpers) {
   await db.init();
   const admins = (await db.listMembers()).filter(m => m.is_admin);
 
+  // No open setup route: the first admin is seeded from the ADMIN_*
+  // environment variables in server.js, so nobody can claim admin by
+  // opening a public URL.
   if (route === '/admin/setup') {
-    if (admins.length) { redirect(res, '/admin/login'); return true; }
-    if (req.method === 'POST') {
-      const form = await readBody(req);
-      const uid = String(form.get('uid') || '').trim().toUpperCase();
-      const name = String(form.get('name') || '').trim();
-      const username = String(form.get('username') || '').trim();
-      const password = String(form.get('password') || '');
-      if (!uid || !username || !name || password.length < 8) {
-        html(res, setupPage({ error: 'Fill every field; the password needs at least 8 characters.' }), 400);
-        return true;
-      }
-      await db.upsertMember({ uid, username, name, role: 'Admin', klass: '', passHash: sha256(`${uid}:${password}`), isAdmin: true });
-      redirect(res, '/admin/login', { 'Set-Cookie': adminCookie(makeToken(uid), WEEK) });
-      return true;
-    }
-    html(res, setupPage({}));
+    redirect(res, '/admin/login');
     return true;
   }
 
@@ -371,7 +359,10 @@ async function handle(req, res, url, helpers) {
       redirect(res, '/admin', { 'Set-Cookie': adminCookie(makeToken(member.uid), WEEK) });
       return true;
     }
-    if (admins.length === 0) { redirect(res, '/admin/setup'); return true; }
+    if (admins.length === 0) {
+      html(res, loginPage({ error: 'No admin account exists yet. Set ADMIN_UID and ADMIN_PASSWORD in Render, then reload this page.' }));
+      return true;
+    }
     html(res, loginPage({}));
     return true;
   }
@@ -383,7 +374,7 @@ async function handle(req, res, url, helpers) {
 
   const admin = await currentAdmin(req);
   if (!admin) {
-    redirect(res, admins.length ? '/admin/login' : '/admin/setup');
+    redirect(res, '/admin/login');
     return true;
   }
 

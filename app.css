@@ -305,3 +305,20 @@ body:has(.admin-nav) .sheet td{padding:.5em .45em .5em 0}
   .bottom-nav a,.bottom-nav button{font-size:10px;padding:6px 1px;min-height:40px}
   .admin-nav{gap:4px}
 }
+
+/* keep a long "PDF to be added" label inside its column */
+.book{grid-template-columns:minmax(0,1fr) auto}
+.book-open.is-missing{white-space:normal;text-align:right}
+
+/* visitor books, grouped by category */
+.book-group{margin-top:2.6em}
+.book-group:first-of-type{margin-top:1.6em}
+.group-title{
+  font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);
+  font-weight:500;margin:0 0 .5em;padding-bottom:.6em;border-bottom:1px solid var(--rule);
+}
+
+/* sign-in page: ways in that are not signing in */
+.signin-alt{display:flex;gap:1.6em;flex-wrap:wrap;margin:1.4em 0 0;font-size:.9rem}
+.signin-alt a{color:var(--accent);border-bottom:1px solid rgba(27,58,107,.35)}
+.signin-alt a:hover{border-bottom-color:var(--accent)}

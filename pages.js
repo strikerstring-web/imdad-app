@@ -1,12 +1,12 @@
 // Server-rendered pages. Every route is its own page; the layout is shared.
 // Site copy is English. Book titles and authors stay as printed on the books.
 const BOOKS = [
-  { id: 'jeevitha', title: 'ജീവിത', kind: 'Magazine', writer: '', year: '', file: '/jeevitha.pdf' },
-  { id: 'jeevidha', title: 'ജീവിധ', kind: 'Book', writer: 'മിസ്ബാഹ് പന്തിപ്പൊയിൽ', year: '', file: '/jeevidha.pdf' },
-  { id: 'shall-we-speak', title: 'SHALL WE SPEAK ?', kind: 'Book', writer: '', year: '', file: '/shall-we-speak.pdf' },
-  { id: 'nizhalukalude-sakshi', title: 'നിഴലുകളുടെ സാക്ഷി', kind: 'Novel', writer: 'മുഹമ്മദ് അദ്നാൻ', year: '', file: '/nizhalukalude-sakshi.pdf' },
-  { id: 'card-08-july', title: 'Imdad Publishing Bureau card · 08 July', kind: 'Card', writer: '', year: '', file: '/imdad-card-08-july.pdf' },
-  { id: 'card-11-july', title: 'Imdad Publishing Bureau card · 11 July', kind: 'Card', writer: '', year: '', file: '/imdad-card-11-july.pdf' }
+  { id: 'jeevitha', title: 'ജീവിത', kind: 'Magazine', category: 'Magazines', writer: '', year: '', file: '/jeevitha.pdf' },
+  { id: 'jeevidha', title: 'ജീവിധ', kind: 'Book', category: 'Books', writer: 'മിസ്ബാഹ് പന്തിപ്പൊയിൽ', year: '', file: '/jeevidha.pdf' },
+  { id: 'shall-we-speak', title: 'SHALL WE SPEAK ?', kind: 'Book', category: 'Books', writer: '', year: '', file: '/shall-we-speak.pdf' },
+  { id: 'nizhalukalude-sakshi', title: 'നിഴലുകളുടെ സാക്ഷി', kind: 'Novel', category: 'Books', writer: 'മുഹമ്മദ് അദ്നാൻ', year: '', file: '/nizhalukalude-sakshi.pdf' },
+  { id: 'card-08-july', title: 'Imdad Publishing Bureau card · 08 July', kind: 'Card', category: 'Cards', writer: '', year: '', file: '' },
+  { id: 'card-11-july', title: 'Imdad Publishing Bureau card · 11 July', kind: 'Card', category: 'Cards', writer: '', year: '', file: '/imdad-card-11-july.pdf' }
 ];
 
 const COMMITTEE = [
@@ -47,7 +47,7 @@ function bottomNav(active, member) {
     `<a href="${href}"${key === active ? ' class="is-on"' : ''}>${label}</a>`).join('');
   const signout = member
     ? `<form method="post" action="/logout"><button type="submit">Sign out</button></form>`
-    : `<a href="/login">Sign in</a>`;
+    : `<a href="/login">Sign in</a><a href="/join">Join</a>`;
   return `<nav class="bottom-nav">${items}${signout}</nav>`;
 }
 
@@ -104,6 +104,10 @@ function loginPage({ error = '' } = {}) {
         ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}
         <button class="primary" type="submit">Sign in <span aria-hidden="true">→</span></button>
       </form>
+      <p class="signin-alt">
+        <a href="/join">Create a member account</a>
+        <a href="/home">Continue as a visitor</a>
+      </p>
     </section>
     <p class="signin-footer">IMDAD · Together in knowledge and creativity</p>
   </div>`;
@@ -133,21 +137,50 @@ function homePage(member) {
 }
 
 function booksPage(member) {
-  const rows = BOOKS.map(book => {
-    const meta = [book.kind, book.writer, book.year].filter(Boolean).join(' · ');
-    const title = book.titleAr
-      ? `<h3 class="book-title ar-title" lang="ar" dir="rtl">${esc(book.title)}</h3>`
-      : `<h3 class="book-title">${esc(book.title)}</h3>`;
-    const action = book.file
-      ? `<a class="book-open" href="/read?id=${encodeURIComponent(book.id)}">Read</a>`
-      : '<span class="book-open is-missing">PDF to be added</span>';
-    return `<li class="book"><div>${title}<p class="book-meta">${meta || BLANK_DETAILS}</p></div>${action}</li>`;
+  const groups = new Map();
+  for (const book of BOOKS) {
+    const key = book.category || 'Other';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(book);
+  }
+  const sections = [...groups.entries()].map(([category, books]) => {
+    const rows = books.map(book => {
+      const meta = [book.kind, book.writer, book.year].filter(Boolean).join(' · ');
+      const title = book.titleAr
+        ? `<h3 class="book-title ar-title" lang="ar" dir="rtl">${esc(book.title)}</h3>`
+        : `<h3 class="book-title">${esc(book.title)}</h3>`;
+      const action = book.file
+        ? `<a class="book-open" href="/read?id=${encodeURIComponent(book.id)}">Read</a>`
+        : '<span class="book-open is-missing">PDF to be added</span>';
+      return `<li class="book"><div>${title}<p class="book-meta">${meta || BLANK_DETAILS}</p></div>${action}</li>`;
+    }).join('');
+    return `<section class="book-group">
+      <h2 class="group-title">${esc(category)}</h2>
+      <ul class="books">${rows}</ul>
+    </section>`;
   }).join('');
   const body = `
   <p class="sec-label"><span>01</span><h2>Books</h2></p>
-  <ul class="books">${rows}</ul>
-  <p class="note" style="margin-top:18px">Every book opens here in the browser.</p>`;
+  <p class="note">Every book opens here in the browser. No account needed to read.</p>
+  ${sections}`;
   return layout({ title: 'Books', active: 'books', member, body });
+}
+
+function joinPage({ error = '', values = {} } = {}) {
+  const body = `
+  <p class="eyebrow">IMDAD MEMBER</p>
+  <h1 class="page-title">Create a member account</h1>
+  <p class="note">Use your college UID. The committee uses it to match your writing and marks.</p>
+  <form class="login" method="post" action="/join">
+    <label class="field"><span>Full name</span><input name="name" value="${esc(values.name || '')}" required></label>
+    <label class="field"><span>UID</span><input name="uid" value="${esc(values.uid || '')}" placeholder="420117" required></label>
+    <label class="field"><span>Password (at least 8 characters)</span><input name="password" type="password" required minlength="8"></label>
+    <label class="field"><span>Confirm password</span><input name="confirm" type="password" required minlength="8"></label>
+    ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}
+    <button class="primary" type="submit">Create account</button>
+    <p class="note">Already a member? <a href="/login">Sign in</a>. Just looking? <a href="/home">Continue as a visitor</a>.</p>
+  </form>`;
+  return layout({ title: 'Create a member account', active: 'login', member: null, body });
 }
 
 function readPage(member, book) {
@@ -229,4 +262,4 @@ function submissionsPage(member, { status = '', writings = [], configured = fals
   return layout({ title: 'My writing', active: 'submissions', member, body });
 }
 
-module.exports = { BOOKS, esc, layout, loginPage, homePage, booksPage, readPage, committeePage, memberPage, submissionsPage };
+module.exports = { BOOKS, esc, layout, loginPage, joinPage, homePage, booksPage, readPage, committeePage, memberPage, submissionsPage };
