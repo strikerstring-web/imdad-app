@@ -2,11 +2,7 @@
   "version": 2,
   "functions": {
     "api/index.js": {
-      "includeFiles": [
-        "app.css",
-        "reader.js",
-        "*.pdf"
-      ]
+      "includeFiles": "**/*"
     }
   },
   "rewrites": [
