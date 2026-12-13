@@ -191,7 +191,7 @@ async function handler(req, res) {
 }
 
 if (require.main === module) {
-  http.createServer(handler).listen(PORT, () => {
+  http.createServer(handler).listen(PORT, '0.0.0.0', () => {
     console.log(`Imdad site on ${PORT}`);
   });
 }
