@@ -170,7 +170,12 @@ async function handler(req, res) {
   }
   if (route === '/home') return html(res, pages.homePage(member));
   if (route === '/books') return html(res, pages.booksPage(member));
-  if (route === '/committee') return html(res, pages.committeePage(member));
+  if (route === '/committee') {
+    const copy = await db.getCopy();
+    let committee = pages.COMMITTEE;
+    try { if (copy.committee_json) committee = JSON.parse(copy.committee_json); } catch {}
+    return html(res, pages.committeePage(member, committee));
+  }
   if (route === '/read') {
     const book = pages.BOOKS.find(b => b.id === url.searchParams.get('id'));
     return html(res, pages.readPage(member, book));
