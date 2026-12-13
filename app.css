@@ -263,3 +263,45 @@ main.page:has(.signin-shell){padding:clamp(14px,3vh,28px) 0!important;display:gr
 .signin-form .note{text-align:center;font-size:.72rem}
 .signin-footer{text-align:center;color:#8B8095;font-size:.7rem;margin:0}
 @media(max-height:700px){main.page:has(.signin-shell){padding:8px 0!important}.signin-shell{gap:8px}.signin-brand{padding:0}.signin-mark{width:44px;height:44px;border-radius:14px;font-size:1.7rem}.signin-card{padding:17px 20px}.signin-intro{margin:5px 0 12px}.signin-option{padding:10px}.signin-option-icon{width:34px;height:34px}}
+
+
+/* Fixed bottom navigation and compact admin controls */
+header.bar{padding-bottom:8px}
+.bottom-nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;
+  padding:9px max(10px,env(safe-area-inset-left)) calc(9px + env(safe-area-inset-bottom));
+  background:var(--paper);border-top:1px solid var(--rule);
+}
+.bottom-nav a,.bottom-nav button{
+  display:flex;align-items:center;justify-content:center;min-height:42px;
+  padding:7px 3px;border:1px solid var(--rule);border-radius:8px;
+  background:transparent;color:var(--ink);font:inherit;font-size:clamp(10px,2.8vw,13px);
+  text-align:center;white-space:nowrap;
+}
+.bottom-nav a.is-on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.bottom-nav form{margin:0;display:contents}
+body>.wrap>main.page{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+.admin-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.admin-nav a,.admin-nav button{
+  display:inline-flex;align-items:center;min-height:32px;padding:5px 9px;
+  border:1px solid var(--rule);border-radius:7px;font-size:12px;
+}
+.admin-nav a.is-on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.admin-nav form.inline{margin:0}
+body:has(.admin-nav){font-size:14px}
+body:has(.admin-nav) main.page{padding-top:18px;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+body:has(.admin-nav) .page-title{font-size:clamp(1.5rem,5vw,2rem);margin-bottom:.35em}
+body:has(.admin-nav) .eyebrow{margin-bottom:.8em}
+body:has(.admin-nav) .login{gap:.9em;margin-top:1.1em}
+body:has(.admin-nav) .field input,body:has(.admin-nav) .field select{font-size:.9rem;padding:.35em 0}
+body:has(.admin-nav) .field textarea{min-height:120px;font-size:.9rem}
+body:has(.admin-nav) .primary{width:100%;justify-self:stretch;font-size:.88rem;padding:.65em 1em}
+body:has(.admin-nav) .sheet{font-size:.78rem;margin-top:1em}
+body:has(.admin-nav) .sheet th{font-size:9px;padding:.45em .45em .45em 0}
+body:has(.admin-nav) .sheet td{padding:.5em .45em .5em 0}
+@media(max-width:420px){
+  .bottom-nav{gap:3px;padding-left:6px;padding-right:6px}
+  .bottom-nav a,.bottom-nav button{font-size:10px;padding:6px 1px;min-height:40px}
+  .admin-nav{gap:4px}
+}
