@@ -208,3 +208,31 @@ footer{display:none}
   .book{padding:.85em 0}
   .book-title{font-size:1.12rem}
 }
+
+
+/* IMDAD dark-purple identity */
+:root{
+  --paper:#F8F6FC;
+  --ink:#21172F;
+  --muted:#746A80;
+  --rule:#E5DDED;
+  --accent:#43206B;
+}
+a:hover,.nav a:hover,.nav button:hover,.nav a.is-on{color:#542582}
+.sec-label h2,.gc-k,.card .k{color:#542582}
+.primary{background:#32134F;border-color:#32134F;color:#fff;border-radius:10px}
+.primary:hover{background:#542582;border-color:#542582}
+.field input,.field select,.field textarea{
+  background:#fff;border:1px solid #E4D9EE;border-radius:10px;padding:.8em .9em;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:2px solid #D8C3EE;border-color:#542582;
+}
+.login{
+  background:#fff;border:1px solid #E9E0F0;border-radius:18px;
+  padding:clamp(20px,5vw,32px);gap:1.2em;
+  box-shadow:0 10px 30px rgba(49,19,79,.07);
+}
+.gate-card,.card{background:#fff;border:1px solid #E9E0F0;border-radius:14px;padding:1.15em 1.25em;margin-top:10px}
+.gate-cards,.cards{border:0;gap:10px}
+body{background:var(--paper)}
