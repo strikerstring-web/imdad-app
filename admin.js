@@ -143,6 +143,10 @@ function membersPage({ members, message, isError }) {
     title: 'Members', active: 'members',
     body: `<h1 class="page-title">Members</h1>
       ${notice(message, isError)}
+      <form method="post" action="/admin/members/seed" style="margin:16px 0">
+        <button class="primary" type="submit">Add the 15 provided members</button>
+      </form>
+      <p class="note">For these accounts, the UID is both the username and the temporary initial password. Members can change it from My details.</p>
       <table class="sheet">
         <thead><tr><th>UID</th><th>Username</th><th>Name</th><th>Role</th><th>Class</th><th>Access</th><th></th></tr></thead>
         <tbody>${rows || '<tr><td colspan="7">No members yet.</td></tr>'}</tbody>
@@ -405,6 +409,28 @@ async function handle(req, res, url, helpers) {
       return true;
     }
     html(res, membersPage({ members: await db.listMembers() }));
+    return true;
+  }
+
+  if (route === '/admin/members/seed' && req.method === 'POST') {
+    const initialMembers = [
+      ['420042', 'MUHAMMED RABEEH'], ['420044', 'MUHAMMED ADHIL'],
+      ['420047', 'MUHAMMED MIDLAJ'], ['420051', 'MUHAMMED RIFAN'],
+      ['420053', 'MUHAMMED SHARBAS'], ['420107', 'MUHAMMED RAHDIL'],
+      ['420116', 'MUHAMMED SINAN KP'], ['420118', 'MUHAMMED PV'],
+      ['420119', 'MUHAMMED MIKDAD'], ['420123', 'MUHAMMED MUFLIH'],
+      ['420126', 'AFNAN MK'], ['420127', 'MISHAL'],
+      ['420129', 'MUHAMMED RAYAN'], ['420140', 'MUHAMMED MISBAH'],
+      ['420261', 'MUHAIMIN NIYAS']
+    ];
+    for (const [uid, name] of initialMembers) {
+      const existing = await db.findMember(uid);
+      if (!existing) await db.upsertMember({
+        uid, username: uid, name, role: 'Member', klass: '',
+        passHash: sha256(`${uid}:${uid}`), isAdmin: false
+      });
+    }
+    redirect(res, '/admin/members');
     return true;
   }
 
