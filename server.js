@@ -5,6 +5,8 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const pages = require('./pages');
+const db = require('./db');
+const adminRoutes = require('./admin');
 
 const PORT = Number(process.env.PORT || 3000);
 const SECRET = process.env.SESSION_SECRET || '';
@@ -46,7 +48,7 @@ function readCookie(req, name) {
   return null;
 }
 
-function sessionMember(req) {
+async function sessionMember(req) {
   if (!SECRET) return null;
   const token = readCookie(req, COOKIE);
   if (!token || !token.includes('.')) return null;
@@ -59,9 +61,9 @@ function sessionMember(req) {
     return null;
   }
   if (!data.exp || data.exp < Date.now()) return null;
-  const record = members().find(m => m.uid === data.uid);
+  const record = await db.findMember(data.uid);
   if (!record) return null;
-  return { uid: record.uid, name: record.name, role: record.role, klass: record.klass || '' };
+  return { uid: record.uid, username: record.username || record.uid, name: record.name, role: record.role, klass: record.klass || '' };
 }
 
 function cookieHeader(value, maxAge) {
@@ -114,7 +116,10 @@ async function handler(req, res) {
   const route = requestedPath !== null
     ? `/${requestedPath}`.replace(/\/+$/, '') || '/'
     : url.pathname.replace(/\/+$/, '') || '/';
-  const member = sessionMember(req);
+  await db.init();
+  const member = await sessionMember(req);
+
+  if (await adminRoutes.handle(req, res, url, { html, redirect })) return;
 
   if (route === '/app.css' || route === '/app.js' || route === '/reader.js' || route.endsWith('.pdf')) {
     const safe = path.normalize(route).replace(/^(\.\.[/\\])+/, '');
@@ -130,16 +135,16 @@ async function handler(req, res) {
   if (route === '/' || route === '/login') {
     if (req.method === 'POST' && route === '/login') {
       const form = await readBody(req);
-      const uid = String(form.get('uid') || '').trim().toUpperCase();
+      const username = String(form.get('username') || '').trim();
       const password = String(form.get('password') || '');
       if (!SECRET) {
         html(res, pages.loginPage({ error: 'The server is not configured. Please tell the administrator.' }), 500);
         return;
       }
-      const record = members().find(m => String(m.uid).toUpperCase() === uid);
-      const hash = sha256(`${record ? record.uid : uid}:${password}`);
+      const record = await db.findMemberByUsername(username);
+      const hash = sha256(`${record ? record.uid : username}:${password}`);
       if (!record || record.hash !== hash) {
-        html(res, pages.loginPage({ error: 'That UID or password is not correct.' }), 401);
+        html(res, pages.loginPage({ error: 'That username or password is not correct.' }), 401);
         return;
       }
       redirect(res, '/home', { 'Set-Cookie': cookieHeader(makeToken(record.uid), WEEK) });
