@@ -158,6 +158,11 @@ async function handler(req, res) {
     return;
   }
 
+  // Public content is available only after successful member sign-in.
+  if (['/home', '/books', '/committee', '/read'].includes(route) && !member) {
+    redirect(res, '/login');
+    return;
+  }
   if (route === '/home') return html(res, pages.homePage(member));
   if (route === '/books') return html(res, pages.booksPage(member));
   if (route === '/committee') return html(res, pages.committeePage(member));
