@@ -236,3 +236,30 @@ a:hover,.nav a:hover,.nav button:hover,.nav a.is-on{color:#542582}
 .gate-card,.card{background:#fff;border:1px solid #E9E0F0;border-radius:14px;padding:1.15em 1.25em;margin-top:10px}
 .gate-cards,.cards{border:0;gap:10px}
 body{background:var(--paper)}
+
+
+/* Dedicated IMDAD sign-in page: compact, card-first and responsive */
+main.page:has(.signin-shell){padding:clamp(14px,3vh,28px) 0!important;display:grid;place-items:center}
+.signin-shell{width:100%;max-width:480px;margin:auto;display:grid;gap:18px}
+.signin-brand{text-align:center;padding:4px 0 0}
+.signin-mark{width:58px;height:58px;margin:0 auto 8px;border-radius:19px;background:#32134F;color:#fff;display:grid;place-items:center;font-family:'Amiri',serif;font-size:2.1rem;box-shadow:0 8px 22px rgba(49,19,79,.2)}
+.signin-wordmark{font-size:1.12rem;font-weight:800;letter-spacing:.2em;color:#32134F;margin:0}
+.signin-subtitle{font-size:.72rem;color:#766982;letter-spacing:.04em;margin:3px 0 0}
+.signin-card{background:#fff;border:1px solid #E9E0F0;border-radius:24px;padding:clamp(20px,5vw,30px);box-shadow:0 16px 42px rgba(49,19,79,.10)}
+.signin-kicker{font-size:.68rem;font-weight:700;letter-spacing:.2em;color:#76539A;margin:0 0 8px}
+.signin-title{font-size:clamp(1.55rem,6vw,2rem);line-height:1.15;color:#28143D;margin:0}
+.signin-intro{font-size:.9rem;color:#766982;margin:8px 0 20px}
+.signin-options{display:grid;gap:10px}
+.signin-option{display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;padding:14px;border:1px solid #E9E0F0;border-radius:15px;background:#FBF9FD;text-decoration:none;transition:transform .15s,border-color .15s,background .15s}
+.signin-option:hover{background:#F5EFFA;border-color:#BDA5D2;transform:translateY(-1px);color:#32134F}
+.signin-option-icon{width:40px;height:40px;border-radius:12px;background:#EEE5F6;color:#43206B;display:grid;place-items:center;font-size:1.15rem}
+.signin-option strong{display:block;color:#2C1B3A;font-size:.92rem}
+.signin-option small{display:block;color:#80758A;font-size:.75rem;margin-top:2px}
+.signin-arrow{color:#6A438D;font-size:1.1rem}
+.signin-form{margin:18px 0 0;padding:18px 0 0;border-top:1px solid #EEE7F3;gap:12px}
+.signin-form .field span{letter-spacing:.06em;text-transform:none;font-size:.78rem;font-weight:600;color:#554363}
+.signin-form .field input{background:#FBF9FD;border:1px solid #E5DDED;border-radius:11px;padding:12px;font-size:.92rem}
+.signin-form .primary{width:100%;display:flex;justify-content:center;gap:10px;border-radius:12px;padding:12px;background:#32134F;border-color:#32134F}
+.signin-form .note{text-align:center;font-size:.72rem}
+.signin-footer{text-align:center;color:#8B8095;font-size:.7rem;margin:0}
+@media(max-height:700px){main.page:has(.signin-shell){padding:8px 0!important}.signin-shell{gap:8px}.signin-brand{padding:0}.signin-mark{width:44px;height:44px;border-radius:14px;font-size:1.7rem}.signin-card{padding:17px 20px}.signin-intro{margin:5px 0 12px}.signin-option{padding:10px}.signin-option-icon{width:34px;height:34px}}
