@@ -143,7 +143,7 @@ async function handler(req, res) {
       }
       const record = await db.findMemberByUsername(username);
       const hash = sha256(`${record ? record.uid : username}:${password}`);
-      if (!record || record.hash !== hash) {
+      if (!record || record.pass_hash !== hash) {
         html(res, pages.loginPage({ error: 'That username or password is not correct.' }), 401);
         return;
       }
@@ -179,6 +179,30 @@ async function handler(req, res) {
   if (route === '/member') {
     if (!member) return redirect(res, '/login');
     return html(res, pages.memberPage(member));
+  }
+
+  if (route === '/member/password') {
+    if (!member) return redirect(res, '/login');
+    if (req.method !== 'POST') return redirect(res, '/member');
+    const form = await readBody(req);
+    const currentPassword = String(form.get('currentPassword') || '');
+    const newPassword = String(form.get('newPassword') || '');
+    const confirmPassword = String(form.get('confirmPassword') || '');
+    const record = await db.findMember(member.uid);
+    if (!record || record.pass_hash !== sha256(`${record.uid}:${currentPassword}`)) {
+      return html(res, pages.memberPage(member, { passwordStatus: 'Current password is incorrect.', passwordError: true }), 400);
+    }
+    if (newPassword.length < 8) {
+      return html(res, pages.memberPage(member, { passwordStatus: 'New password must be at least 8 characters.', passwordError: true }), 400);
+    }
+    if (newPassword !== confirmPassword) {
+      return html(res, pages.memberPage(member, { passwordStatus: 'The new passwords do not match.', passwordError: true }), 400);
+    }
+    await db.upsertMember({
+      uid: record.uid, username: record.username || record.uid, name: record.name, role: record.role,
+      klass: record.klass, passHash: sha256(`${record.uid}:${newPassword}`), isAdmin: Boolean(record.is_admin)
+    });
+    return html(res, pages.memberPage(member, { passwordStatus: 'Password updated successfully.' }));
   }
 
   if (route === '/submissions') {
