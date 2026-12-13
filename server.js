@@ -116,7 +116,7 @@ async function handler(req, res) {
     : url.pathname.replace(/\/+$/, '') || '/';
   const member = sessionMember(req);
 
-  if (route === '/app.css' || route === '/reader.js' || route.endsWith('.pdf')) {
+  if (route === '/app.css' || route === '/app.js' || route === '/reader.js' || route.endsWith('.pdf')) {
     const safe = path.normalize(route).replace(/^(\.\.[/\\])+/, '');
     const filePath = path.join(__dirname, safe);
     if (!filePath.startsWith(__dirname)) {
