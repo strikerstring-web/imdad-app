@@ -31,17 +31,24 @@ const esc = (value) => String(value == null ? '' : value)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function nav(active, member) {
-  const items = NAV.map(([href, label, key]) =>
-    `<a href="${href}"${key === active ? ' class="is-on"' : ''}>${label}</a>`).join('');
-  const memberItems = member
-    ? `<a href="/member"${active === 'member' ? ' class="is-on"' : ''}>My details</a>
-       <a href="/submissions"${active === 'submissions' ? ' class="is-on"' : ''}>My writing</a>
-       <form method="post" action="/logout" class="inline"><button type="submit">Sign out</button></form>`
-    : `<a href="/login">Sign in</a>`;
   return `<header class="bar"><div class="wrap"><div class="bar-in">
-      <a class="brand" href="/home">ഇംദാദ് <span class="lat">/ IMDAD</span></a>
-      <nav class="nav">${items}${memberItems}</nav>
-    </div></div></header>`;
+    <a class="brand" href="/home">ഇംദാദ് <span class="lat">/ IMDAD</span></a>
+  </div></div></header>`;
+}
+
+function bottomNav(active, member) {
+  const links = [
+    ['/home', 'Home', 'home'],
+    ['/books', 'Books', 'books'],
+    ['/committee', 'Committee', 'committee']
+  ];
+  if (member) links.push(['/member', 'My Details', 'member']);
+  const items = links.map(([href, label, key]) =>
+    `<a href="${href}"${key === active ? ' class="is-on"' : ''}>${label}</a>`).join('');
+  const signout = member
+    ? `<form method="post" action="/logout"><button type="submit">Sign out</button></form>`
+    : `<a href="/login">Sign in</a>`;
+  return `<nav class="bottom-nav">${items}${signout}</nav>`;
 }
 
 function layout({ title, active, member, body }) {
@@ -65,6 +72,7 @@ ${active === 'login' ? '' : nav(active, member)}
 ${body}
 </main>
 </div>
+${active === 'login' ? '' : bottomNav(active, member)}
 <footer><div class="wrap"><div class="f">
   <span>Imdad Organization · Under SIASA</span><span>2026</span>
 </div></div></footer>
@@ -72,11 +80,10 @@ ${body}
 </html>`;
 }
 
-function committeeList() {
-  const rows = COMMITTEE.map(([role, name]) => `<li><span class="role">${role}</span>` +
-    (name ? `<span class="who">${name}</span>` : `<span class="blank">${BLANK}</span>`) + '</li>').join('');
-  return `<ul class="roles">${rows}</ul>
-  <p class="note" style="margin-top:16px">The SIASA manual asks for a committee of at least six. The remaining names will be added as they come.</p>`;
+function committeeList(committee = COMMITTEE) {
+  const rows = committee.map(([role, name]) => `<li><span class="role">${esc(role)}</span>` +
+    (name ? `<span class="who">${esc(name)}</span>` : `<span class="blank">${BLANK}</span>`) + '</li>').join('');
+  return `<ul class="roles">${rows || '<li><span class="blank">Committee details will be updated soon.</span></li>'}</ul>`;
 }
 
 function loginPage({ error = '' } = {}) {
@@ -166,10 +173,10 @@ function readPage(member, book) {
   return layout({ title: book.title, active: 'books', member, body });
 }
 
-function committeePage(member) {
+function committeePage(member, committee = COMMITTEE) {
   const body = `
   <p class="sec-label"><span>02</span><h2>Committee</h2></p>
-  ${committeeList()}`;
+  ${committeeList(committee)}`;
   return layout({ title: 'Committee', active: 'committee', member, body });
 }
 
