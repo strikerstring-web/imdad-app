@@ -215,4 +215,4 @@ function submissionsPage(member, { status = '', writings = [], configured = fals
   return layout({ title: 'My writing', active: 'submissions', member, body });
 }
 
-module.exports = { BOOKS, loginPage, homePage, booksPage, readPage, committeePage, memberPage, submissionsPage };
+module.exports = { BOOKS, esc, layout, loginPage, homePage, booksPage, readPage, committeePage, memberPage, submissionsPage };
