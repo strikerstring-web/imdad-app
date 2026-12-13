@@ -167,7 +167,7 @@ function membersPage({ members, message, isError }) {
 }
 
 function committeePage({ committee = [], message = '', isError = false }) {
-  const value = committee.map(([role, name]) => `${role} | ${name}`).join('\\n');
+  const value = committee.map(([role, name]) => `${role} | ${name}`).join('\n');
   return adminLayout({
     title: 'Committee', active: 'committee',
     body: `<h1 class="page-title">Committee members</h1>
@@ -469,7 +469,7 @@ async function handle(req, res, url, helpers) {
     try { committee = JSON.parse(copy.committee_json || '[]'); } catch {}
     if (req.method === 'POST') {
       const form = await readBody(req);
-      const lines = String(form.get('committee') || '').split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
+      const lines = String(form.get('committee') || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
       const parsed = [];
       for (const line of lines) {
         const split = line.indexOf('|');
@@ -483,7 +483,7 @@ async function handle(req, res, url, helpers) {
       html(res, committeePage({ committee: parsed, message: 'Committee saved.' }));
       return true;
     }
-    if (!committee.length) committee = [['Convener', 'Muhammed Nabeel'], ['Chairman', ''], ['Treasurer', ''], ['Chief Editor', ''], ['Member', ''], ['Member', '']];
+    if (!committee.length) committee = [['Convener', 'മുഹമ്മദ് നബീൽ'], ['Chairman', ''], ['Treasurer', ''], ['Chief Editor', ''], ['Member', ''], ['Member', '']];
     html(res, committeePage({ committee }));
     return true;
   }
