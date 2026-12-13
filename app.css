@@ -186,3 +186,25 @@ footer .f{display:flex;justify-content:space-between;gap:1.5em;flex-wrap:wrap;fo
   .book-title{font-size:1.55rem}
   .gate-card{padding:1.9em 0}
 }
+
+
+/* One-screen application shell: navigation swaps views without full-page scrolling. */
+html,body{height:100%;min-height:100%;overflow:hidden}
+body{height:100dvh;min-height:0;display:flex;flex-direction:column}
+header.bar{flex:0 0 auto;padding-top:clamp(12px,2.5vh,24px)}
+body>.wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+body>.wrap>main.page{flex:1 1 auto;min-height:0;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:clamp(18px,4vh,42px) 0}
+footer{display:none}
+.nav{gap:clamp(10px,2vw,22px)}
+@media(max-width:600px){
+  :root{--pad:16px}
+  body{font-size:15px}
+  .bar-in{align-items:center;gap:10px}
+  .nav{width:100%;justify-content:space-between;gap:8px;font-size:.75rem}
+  .nav a,.nav button{font-size:.75rem}
+  .page-title{font-size:clamp(1.7rem,8vw,2.4rem)}
+  .cards{margin-top:1.2em}
+  .card{padding:.8em 0}
+  .book{padding:.85em 0}
+  .book-title{font-size:1.12rem}
+}
