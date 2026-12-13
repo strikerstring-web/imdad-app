@@ -108,9 +108,12 @@ function serveFile(res, filePath) {
   });
 }
 
-const server = http.createServer(async (req, res) => {
+async function handler(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  const route = url.pathname.replace(/\/+$/, '') || '/';
+  const requestedPath = url.searchParams.get('__path');
+  const route = requestedPath !== null
+    ? `/${requestedPath}`.replace(/\/+$/, '') || '/'
+    : url.pathname.replace(/\/+$/, '') || '/';
   const member = sessionMember(req);
 
   if (route === '/app.css' || route === '/reader.js' || route.endsWith('.pdf')) {
@@ -185,8 +188,12 @@ const server = http.createServer(async (req, res) => {
   }
 
   html(res, pages.loginPage({ error: '' }), 404);
-});
+}
 
-server.listen(PORT, () => {
-  console.log(`Imdad site on ${PORT}`);
-});
+if (require.main === module) {
+  http.createServer(handler).listen(PORT, () => {
+    console.log(`Imdad site on ${PORT}`);
+  });
+}
+
+module.exports = handler;
