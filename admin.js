@@ -57,6 +57,7 @@ const adminCookie = (value, maxAge) =>
 const adminNav = (active) => `<nav class="nav admin-nav">
   <a href="/admin"${active === 'dash' ? ' class="is-on"' : ''}>Overview</a>
   <a href="/admin/members"${active === 'members' ? ' class="is-on"' : ''}>Members</a>
+  <a href="/admin/committee"${active === 'committee' ? ' class="is-on"' : ''}>Committee</a>
   <a href="/admin/content"${active === 'content' ? ' class="is-on"' : ''}>Site text</a>
   <a href="/admin/books"${active === 'books' ? ' class="is-on"' : ''}>Books</a>
   <a href="/admin/submissions"${active === 'submissions' ? ' class="is-on"' : ''}>Submissions</a>
@@ -110,6 +111,7 @@ function loginPage({ error = '' } = {}) {
 function dashboardPage({ admin, counts, storage }) {
   const cards = [
     ['/admin/members', 'Members', `${counts.members} on the list`],
+    ['/admin/committee', 'Committee', 'Manage office bearers'],
     ['/admin/books', 'Books', `${counts.books} published`],
     ['/admin/submissions', 'Submissions', `${counts.submissions} received`],
     ['/admin/marks', 'Marks', `${counts.marks} entries`],
@@ -161,6 +163,21 @@ function membersPage({ members, message, isError }) {
         <label class="field"><span>Password (leave empty to keep the current one)</span><input name="password" type="password"></label>
         <button class="primary" type="submit">Save member</button>
       </form>`
+  });
+}
+
+function committeePage({ committee = [], message = '', isError = false }) {
+  const value = committee.map(([role, name]) => `${role} | ${name}`).join('\\n');
+  return adminLayout({
+    title: 'Committee', active: 'committee',
+    body: `<h1 class="page-title">Committee members</h1>
+      ${notice(message, isError)}
+      <p class="note">Add one person per line using: Position | Name. Edit a line to update a member; delete a line to remove one.</p>
+      <form class="login" method="post" action="/admin/committee">
+        <label class="field"><span>Positions and names</span><textarea name="committee" rows="10" spellcheck="false">${esc(value)}</textarea></label>
+        <button class="primary" type="submit">Save committee</button>
+      </form>
+      <p class="note" style="margin-top:18px">These details appear on the public Committee page.</p>`
   });
 }
 
@@ -443,6 +460,31 @@ async function handle(req, res, url, helpers) {
     }
     await db.deleteMember(uid);
     redirect(res, '/admin/members');
+    return true;
+  }
+
+  if (route === '/admin/committee') {
+    const copy = await db.getCopy();
+    let committee = [];
+    try { committee = JSON.parse(copy.committee_json || '[]'); } catch {}
+    if (req.method === 'POST') {
+      const form = await readBody(req);
+      const lines = String(form.get('committee') || '').split(/\\r?\\n/).map(line => line.trim()).filter(Boolean);
+      const parsed = [];
+      for (const line of lines) {
+        const split = line.indexOf('|');
+        if (split < 1 || !line.slice(split + 1).trim()) {
+          html(res, committeePage({ committee, message: 'Each line must contain a position and a name separated by |.', isError: true }), 400);
+          return true;
+        }
+        parsed.push([line.slice(0, split).trim(), line.slice(split + 1).trim()]);
+      }
+      await db.setCopy('committee_json', JSON.stringify(parsed));
+      html(res, committeePage({ committee: parsed, message: 'Committee saved.' }));
+      return true;
+    }
+    if (!committee.length) committee = [['Convener', 'Muhammed Nabeel'], ['Chairman', ''], ['Treasurer', ''], ['Chief Editor', ''], ['Member', ''], ['Member', '']];
+    html(res, committeePage({ committee }));
     return true;
   }
 
