@@ -28,6 +28,7 @@ function pg() {
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS members (
   uid TEXT PRIMARY KEY,
+  username TEXT NOT NULL DEFAULT '',
   name TEXT NOT NULL DEFAULT '',
   role TEXT NOT NULL DEFAULT 'Member',
   klass TEXT NOT NULL DEFAULT '',
@@ -35,6 +36,9 @@ CREATE TABLE IF NOT EXISTS members (
   is_admin BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE members ADD COLUMN IF NOT EXISTS username TEXT NOT NULL DEFAULT '';
+UPDATE members SET username = uid WHERE username = '';
+CREATE UNIQUE INDEX IF NOT EXISTS members_username_lower_idx ON members (lower(username));
 CREATE TABLE IF NOT EXISTS site_copy (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL DEFAULT ''
@@ -102,10 +106,20 @@ async function init() {
 async function listMembers() {
   await init();
   if (usePostgres()) {
-    const { rows } = await pg().query('SELECT uid, name, role, klass, is_admin, created_at FROM members ORDER BY created_at ASC');
+    const { rows } = await pg().query('SELECT uid, username, name, role, klass, is_admin, created_at FROM members ORDER BY created_at ASC');
     return rows;
   }
   return readLocal().members.map(({ pass_hash, ...rest }) => rest);
+}
+
+async function findMemberByUsername(username) {
+  await init();
+  const clean = String(username || '').trim();
+  if (usePostgres()) {
+    const { rows } = await pg().query('SELECT * FROM members WHERE lower(username) = lower($1)', [clean]);
+    return rows[0] || null;
+  }
+  return readLocal().members.find(m => String(m.username || m.uid).toLowerCase() === clean.toLowerCase()) || null;
 }
 
 async function findMember(uid) {
@@ -118,23 +132,24 @@ async function findMember(uid) {
   return data.members.find(m => m.uid.toUpperCase() === String(uid || '').trim().toUpperCase()) || null;
 }
 
-async function upsertMember({ uid, name, role, klass, passHash, isAdmin }) {
+async function upsertMember({ uid, username, name, role, klass, passHash, isAdmin }) {
   await init();
   const cleanUid = String(uid || '').trim().toUpperCase();
   if (usePostgres()) {
     const { rows } = await pg().query(
-      `INSERT INTO members (uid, name, role, klass, pass_hash, is_admin)
-       VALUES ($1, $2, $3, $4, $5, $6)
-       ON CONFLICT (uid) DO UPDATE SET name = EXCLUDED.name, role = EXCLUDED.role,
+      `INSERT INTO members (uid, username, name, role, klass, pass_hash, is_admin)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       ON CONFLICT (uid) DO UPDATE SET username = EXCLUDED.username, name = EXCLUDED.name, role = EXCLUDED.role,
          klass = EXCLUDED.klass, pass_hash = COALESCE(NULLIF(EXCLUDED.pass_hash, ''), members.pass_hash),
          is_admin = EXCLUDED.is_admin
-       RETURNING uid, name, role, klass, is_admin`,
-      [cleanUid, name || '', role || 'Member', klass || '', passHash || '', Boolean(isAdmin)]);
+       RETURNING uid, username, name, role, klass, is_admin`,
+      [cleanUid, String(username || cleanUid).trim(), name || '', role || 'Member', klass || '', passHash || '', Boolean(isAdmin)]);
     return rows[0];
   }
   const data = readLocal();
   const existing = data.members.find(m => m.uid === cleanUid);
   if (existing) {
+    existing.username = String(username || cleanUid).trim();
     existing.name = name || '';
     existing.role = role || 'Member';
     existing.klass = klass || '';
@@ -142,7 +157,7 @@ async function upsertMember({ uid, name, role, klass, passHash, isAdmin }) {
     existing.is_admin = Boolean(isAdmin);
   } else {
     data.members.push({
-      uid: cleanUid, name: name || '', role: role || 'Member', klass: klass || '',
+      uid: cleanUid, username: String(username || cleanUid).trim(), name: name || '', role: role || 'Member', klass: klass || '',
       pass_hash: passHash || '', is_admin: Boolean(isAdmin), created_at: new Date().toISOString()
     });
   }
@@ -320,7 +335,7 @@ async function deleteMark(id) {
 }
 
 module.exports = {
-  usePostgres, init, listMembers, findMember, upsertMember, deleteMember,
+  usePostgres, init, listMembers, findMember, findMemberByUsername, upsertMember, deleteMember,
   getCopy, setCopy, listBooks, upsertBook, deleteBook,
   listSubmissions, addSubmission, updateSubmission, deleteSubmission,
   listMarks, addMark, deleteMark
