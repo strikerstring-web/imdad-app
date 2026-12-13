@@ -173,11 +173,10 @@ function committeePage(member) {
   return layout({ title: 'Committee', active: 'committee', member, body });
 }
 
-function memberPage(member) {
+function memberPage(member, { passwordStatus = '', passwordError = false } = {}) {
   const rows = [
-    ['Name', member.name || ''],
-    ['UID', member.uid || ''],
-    ['Role', member.role || ''],
+    ['Name', member.name || ''], ['UID', member.uid || ''],
+    ['Username', member.username || member.uid || ''], ['Role', member.role || ''],
     ['Class', member.klass || '']
   ].map(([role, value]) => `<li><span class="role">${role}</span>` +
     (value ? `<span class="who">${esc(value)}</span>` : `<span class="blank">${BLANK}</span>`) + '</li>').join('');
@@ -185,7 +184,15 @@ function memberPage(member) {
   <p class="eyebrow">IMDAD MEMBER</p>
   <h1 class="page-title">My details</h1>
   <ul class="roles">${rows}</ul>
-  <p class="note" style="margin-top:16px">The committee will complete member details.</p>`;
+  <h2 class="sec-label" style="margin-top:30px"><span>01</span><h2>Change password</h2></h2>
+  <p class="note">Choose a new password that is difficult for others to guess.</p>
+  <form class="login" method="post" action="/member/password">
+    <label class="field"><span>Current password</span><input name="currentPassword" type="password" autocomplete="current-password" required></label>
+    <label class="field"><span>New password</span><input name="newPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label class="field"><span>Confirm new password</span><input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+    ${passwordStatus ? `<p class="${passwordError ? 'error' : 'note'}" role="status">${esc(passwordStatus)}</p>` : ''}
+    <button class="primary" type="submit">Update password</button>
+  </form>`;
   return layout({ title: 'My details', active: 'member', member, body });
 }
 
