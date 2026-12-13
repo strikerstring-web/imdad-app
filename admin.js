@@ -10,6 +10,7 @@ const SECRET = process.env.SESSION_SECRET || '';
 
 const COPY_KEYS = [
   ['tagline', 'Sign-in page: tagline'],
+  ['logo_url', 'Logo image URL'],
   ['home_intro', 'Home: first paragraph'],
   ['home_second', 'Home: second paragraph'],
   ['contact_note', 'Contact line']
@@ -83,6 +84,7 @@ function setupPage({ error = '' } = {}) {
     <form class="login" method="post" action="/admin/setup">
       <label class="field"><span>Your name</span><input name="name" required></label>
       <label class="field"><span>UID</span><input name="uid" required></label>
+      <label class="field"><span>Admin username</span><input name="username" autocomplete="username" required></label>
       <label class="field"><span>Password (at least 8 characters)</span><input name="password" type="password" required minlength="8"></label>
       ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}
       <button class="primary" type="submit">Create admin</button>
@@ -97,7 +99,7 @@ function loginPage({ error = '' } = {}) {
     <p class="eyebrow">IMDAD ADMIN</p>
     <h1 class="page-title">Admin sign in</h1>
     <form class="login" method="post" action="/admin/login">
-      <label class="field"><span>UID</span><input name="uid" autocomplete="username" required></label>
+      <label class="field"><span>Username</span><input name="username" autocomplete="username" required></label>
       <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
       ${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}
       <button class="primary" type="submit">Sign in</button>
@@ -125,6 +127,7 @@ function dashboardPage({ admin, counts, storage }) {
 function membersPage({ members, message, isError }) {
   const rows = members.map(m => `<tr>
       <td>${esc(m.uid)}</td>
+      <td>${esc(m.username || m.uid)}</td>
       <td>${esc(m.name)}</td>
       <td>${esc(m.role)}</td>
       <td>${esc(m.klass || '—')}</td>
@@ -141,12 +144,13 @@ function membersPage({ members, message, isError }) {
     body: `<h1 class="page-title">Members</h1>
       ${notice(message, isError)}
       <table class="sheet">
-        <thead><tr><th>UID</th><th>Name</th><th>Role</th><th>Class</th><th>Access</th><th></th></tr></thead>
-        <tbody>${rows || '<tr><td colspan="6">No members yet.</td></tr>'}</tbody>
+        <thead><tr><th>UID</th><th>Username</th><th>Name</th><th>Role</th><th>Class</th><th>Access</th><th></th></tr></thead>
+        <tbody>${rows || '<tr><td colspan="7">No members yet.</td></tr>'}</tbody>
       </table>
       <h2 class="sec-label" style="margin-top:30px"><span>01</span><h2>Add or update a member</h2></h2>
       <form class="login" method="post" action="/admin/members">
         <label class="field"><span>UID</span><input name="uid" required></label>
+        <label class="field"><span>Username</span><input name="username" required></label>
         <label class="field"><span>Name</span><input name="name" required></label>
         <label class="field"><span>Role</span><input name="role" placeholder="Member"></label>
         <label class="field"><span>Class</span><input name="klass" placeholder="D1"></label>
@@ -320,12 +324,13 @@ async function handle(req, res, url, helpers) {
       const form = await readBody(req);
       const uid = String(form.get('uid') || '').trim().toUpperCase();
       const name = String(form.get('name') || '').trim();
+      const username = String(form.get('username') || '').trim();
       const password = String(form.get('password') || '');
-      if (!uid || !name || password.length < 8) {
+      if (!uid || !username || !name || password.length < 8) {
         html(res, setupPage({ error: 'Fill every field; the password needs at least 8 characters.' }), 400);
         return true;
       }
-      await db.upsertMember({ uid, name, role: 'Admin', klass: '', passHash: sha256(`${uid}:${password}`), isAdmin: true });
+      await db.upsertMember({ uid, username, name, role: 'Admin', klass: '', passHash: sha256(`${uid}:${password}`), isAdmin: true });
       redirect(res, '/admin/login', { 'Set-Cookie': adminCookie(makeToken(uid), WEEK) });
       return true;
     }
@@ -336,9 +341,9 @@ async function handle(req, res, url, helpers) {
   if (route === '/admin/login') {
     if (req.method === 'POST') {
       const form = await readBody(req);
-      const uid = String(form.get('uid') || '').trim().toUpperCase();
+      const username = String(form.get('username') || '').trim();
       const password = String(form.get('password') || '');
-      const member = await db.findMember(uid);
+      const member = await db.findMemberByUsername(username);
       if (!member || !member.is_admin || member.pass_hash !== sha256(`${member.uid}:${password}`)) {
         html(res, loginPage({ error: 'That UID or password is not an admin account.' }), 401);
         return true;
@@ -381,14 +386,16 @@ async function handle(req, res, url, helpers) {
       const form = await readBody(req);
       const uid = String(form.get('uid') || '').trim().toUpperCase();
       const name = String(form.get('name') || '').trim();
+      const username = String(form.get('username') || '').trim();
       const password = String(form.get('password') || '');
       const existing = await db.findMember(uid);
-      if (!existing && password.length < 8) {
+      if (!username || (!existing && password.length < 8)) {
         html(res, membersPage({ members: await db.listMembers(), message: 'A new member needs a password of at least 8 characters.', isError: true }), 400);
         return true;
       }
       await db.upsertMember({
         uid,
+        username,
         name,
         role: String(form.get('role') || 'Member').trim() || 'Member',
         klass: String(form.get('klass') || '').trim(),
