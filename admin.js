@@ -155,7 +155,6 @@ function membersPage({ members, message, isError }) {
         <label class="field"><span>Role</span><input name="role" placeholder="Member"></label>
         <label class="field"><span>Class</span><input name="klass" placeholder="D1"></label>
         <label class="field"><span>Password (leave empty to keep the current one)</span><input name="password" type="password"></label>
-        <label class="field checkbox"><input type="checkbox" name="is_admin" value="1"> <span>Admin access</span></label>
         <button class="primary" type="submit">Save member</button>
       </form>`
   });
@@ -400,7 +399,7 @@ async function handle(req, res, url, helpers) {
         role: String(form.get('role') || 'Member').trim() || 'Member',
         klass: String(form.get('klass') || '').trim(),
         passHash: password ? sha256(`${uid}:${password}`) : '',
-        isAdmin: form.get('is_admin') === '1'
+        isAdmin: false
       });
       redirect(res, '/admin/members');
       return true;
