@@ -5,6 +5,8 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const pages = require('./pages');
+const db = require('./db');
+const admin = require('./admin');
 
 const PORT = Number(process.env.PORT || 3000);
 const SECRET = process.env.SESSION_SECRET || '';
@@ -20,14 +22,6 @@ const MIME = {
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8'
 };
-
-function members() {
-  try {
-    return JSON.parse(process.env.MEMBERS_JSON || '[]');
-  } catch {
-    return [];
-  }
-}
 
 const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
 const sign = (payload) => crypto.createHmac('sha256', SECRET).update(payload).digest('base64url');
@@ -46,7 +40,7 @@ function readCookie(req, name) {
   return null;
 }
 
-function sessionMember(req) {
+async function sessionMember(req) {
   if (!SECRET) return null;
   const token = readCookie(req, COOKIE);
   if (!token || !token.includes('.')) return null;
@@ -59,9 +53,9 @@ function sessionMember(req) {
     return null;
   }
   if (!data.exp || data.exp < Date.now()) return null;
-  const record = members().find(m => m.uid === data.uid);
+  const record = await db.findMember(data.uid);
   if (!record) return null;
-  return { uid: record.uid, name: record.name, role: record.role, klass: record.klass || '' };
+  return { uid: record.uid, name: record.name, role: record.role, klass: record.klass || '', is_admin: Boolean(record.is_admin) };
 }
 
 function cookieHeader(value, maxAge) {
@@ -114,7 +108,9 @@ async function handler(req, res) {
   const route = requestedPath !== null
     ? `/${requestedPath}`.replace(/\/+$/, '') || '/'
     : url.pathname.replace(/\/+$/, '') || '/';
-  const member = sessionMember(req);
+  await db.init();
+  if (await admin.handle(req, res, url, { html, redirect })) return;
+  const member = await sessionMember(req);
 
   if (route === '/app.css' || route === '/reader.js' || route.endsWith('.pdf')) {
     const safe = path.normalize(route).replace(/^(\.\.[/\\])+/, '');
@@ -136,9 +132,9 @@ async function handler(req, res) {
         html(res, pages.loginPage({ error: 'The server is not configured. Please tell the administrator.' }), 500);
         return;
       }
-      const record = members().find(m => String(m.uid).toUpperCase() === uid);
+      const record = await db.findMember(uid);
       const hash = sha256(`${record ? record.uid : uid}:${password}`);
-      if (!record || record.hash !== hash) {
+      if (!record || record.pass_hash !== hash) {
         html(res, pages.loginPage({ error: 'That UID or password is not correct.' }), 401);
         return;
       }
@@ -180,11 +176,10 @@ async function handler(req, res) {
       if (!title || !body) {
         return html(res, pages.submissionsPage(member, { status: 'Add a title and the writing.' }));
       }
-      return html(res, pages.submissionsPage(member, {
-        status: 'Storage is not connected yet. Copy your writing and pass it to the committee.'
-      }), 503);
+      await db.addSubmission({ memberUid: member.uid, title, lang: String(form.get('lang') || 'Malayalam'), kind: String(form.get('kind') || 'Other'), body });
+      return html(res, pages.submissionsPage(member, { status: 'Your writing was submitted.', writings: await db.listSubmissions().then(items => items.filter(x => x.member_uid === member.uid)), configured: true }));
     }
-    return html(res, pages.submissionsPage(member, {}));
+    return html(res, pages.submissionsPage(member, { writings: (await db.listSubmissions()).filter(x => x.member_uid === member.uid), configured: true }));
   }
 
   html(res, pages.loginPage({ error: '' }), 404);
