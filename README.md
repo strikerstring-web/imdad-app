@@ -1,51 +1,40 @@
-# ഇംദാദ് ഓർഗനൈസേഷൻ — Imdad Organization site
+# Imdad Organization
 
-Server-rendered site for Imdad, the class union under SIASA at the Islamic and
-arts college, Wayanad, Kerala. Malayalam first, English where it helps.
+A lightweight Node.js website for the Imdad Organization. The existing project is being developed in-place.
 
-- `server.js` — Node server (no dependencies): routes, member login, static files
-- `pages.js` — one template per page, shared layout, book catalogue
-- `assets/app.css` — the design register (flat, one accent colour, strong display type)
-- `assets/reader.js` — in-browser PDF reader on pdf.js
-- `books/` — the book PDFs the reader loads
+## Current structure
 
-## Pages
+- `server.js` — HTTP server, member login and route dispatch
+- `admin.js` — separate administrator setup, login and dashboard
+- `db.js` — PostgreSQL storage with a local JSON fallback for development
+- `pages.js` — public and member-facing page templates
+- `app.css` — responsive styling
+- `reader.js` — in-browser PDF reader
 
-`/login` (IMDAD MEMBER or VISITOR) · `/home` · `/books` · `/read?id=...` ·
-`/committee` · `/member` (member only) · `/submissions` (member only)
+## Local setup
 
-## Login
+1. Install Node.js 18 or newer.
+2. Run `npm install`.
+3. Set `SESSION_SECRET` to a long random secret.
+4. Optionally set `DATABASE_URL` to a PostgreSQL connection string.
+5. Run `npm start`.
 
-Passwords are checked on the server and the member list never reaches the
-browser. Members come from the `MEMBERS_JSON` environment variable:
+When PostgreSQL is configured, the database schema is created automatically on startup. Without `DATABASE_URL`, the app uses a local JSON file for development; this is not durable storage on ephemeral hosting.
 
-```json
-[{"uid":"420117","name":"...","role":"അംഗം","klass":"D1","hash":"<sha256 of uid:password>"}]
-```
+## First administrator
 
-The session is an HttpOnly, Secure, SameSite=Lax cookie signed with
-`SESSION_SECRET`. Rotate that secret to sign everyone out.
+When no administrator exists, open `/admin`. The app redirects to the one-time setup page. Create the first admin with a UID, name and password of at least eight characters. Once an admin exists, the setup page closes and administrators sign in at `/admin/login`.
 
-Hash for a new member (uid `420117`, password `example`):
-
-```bash
-node -e "console.log(require('crypto').createHash('sha256').update('420117:example').digest('hex'))"
-```
-
-## Adding a book
-
-Put the PDF in `books/` and set `file: 'books/name.pdf'` on the entry in
-`BOOKS` in `pages.js`. Empty fields render as marked blanks.
-
-## Submissions
-
-The form posts to the server, but nothing is stored yet: there is no database
-wired in, and the page says so. A small Postgres (Render's own free tier) is
-the next step; the route already validates and rejects empty submissions.
+Administrators can manage members, books, site copy, writing submissions and marks.
 
 ## Deploy on Render
 
-Web service from this repository, runtime Node, build command `npm install`,
-start command `npm start`. Environment variables: `MEMBERS_JSON`,
-`SESSION_SECRET`. Free instances sleep when idle, so the first request after a
-quiet spell can take the better part of a minute.
+Create a Node web service connected to this repository.
+
+- Build command: `npm install`
+- Start command: `npm start`
+- Environment variables:
+  - `SESSION_SECRET`: long, randomly generated secret
+  - `DATABASE_URL`: PostgreSQL connection string (recommended for persistent data)
+
+Do not commit real passwords, session secrets or database credentials to GitHub. Configure them as environment variables in Render.
